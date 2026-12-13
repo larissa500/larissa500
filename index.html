@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle da Dieta – Semanas 1 a 3</title>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#2a2622;--mut:#7a7168;--line:#e7e2dc;--ok:#2e8b57;--okbg:#e6f4ec;--bad:#c8472f;--badbg:#fbe9e5;--skip:#8a7f74;--skipbg:#efebe6;--acc:#b0527a;--accbg:#f8e8f0;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:14px 16px 10px}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:12px 12px 80px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;max-width:760px;margin:0 auto}
+.tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.days .tab{font-size:13px;padding:6px 8px;line-height:1.2;min-width:62px;text-align:center}
+.days .tab small{display:block;font-weight:400;opacity:.8}
+.days .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#cfc8bf}
+.dot.ok{background:var(--ok)!important}.dot.bad{background:var(--bad)!important}.dot.mix{background:#e0a030!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 4px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.seg{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.seg button,.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.seg button.on.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad);font-weight:700}
+.seg button.on.skip{background:var(--skipbg);border-color:var(--skip);color:#5c534a;font-weight:700}
+.chip.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
+.meal.ok{border-left:5px solid var(--ok)}.meal.bad{border-left:5px solid var(--bad)}.meal.skip{border-left:5px solid var(--skip)}
+.items{list-style:none;margin:8px 0 0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.items li span:last-child{color:var(--mut);white-space:nowrap}
+.macros{font-size:12.5px;color:var(--mut);margin-top:6px}
+textarea,input[type=text],input[type=number],input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 3px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.banner{border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px}
+.banner.warn{background:#fff6e0;border:1px solid #ecd38d;color:#7a5a10}
+.banner.bad{background:var(--badbg);border:1px solid #e9b4a9;color:#8c2f1c}
+.bar{height:10px;background:var(--skipbg);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.bar.w>i{background:#3a8fd0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px}
+details ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+.x{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer}
+.ext{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ext span{flex:1}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.pill.bad{background:var(--badbg);color:var(--bad)}.pill.ok{background:var(--okbg);color:var(--ok)}
+@media print{.tabs,header p,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥗 Controle da Dieta</h1>
+  <p>Plano alimentar – Mulheres com Sobrepeso · Semanas 1, 2 e 3 · seus dados ficam salvos só neste aparelho</p>
+</header>
+<div class="tabs" id="weeks"></div>
+<div class="tabs days" id="days"></div>
+<main id="app"></main>
+
+<script>
+const PLANS={"1-livre":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":276,"c":19.3,"p":33.9,"g":7.8,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":279,"c":24.3,"p":32.6,"g":6.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"85 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"110 g"}]},{"n":3,"kcal":276,"c":27.3,"p":34.1,"g":3.9,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"35 g"},{"a":"Granola","q":"15 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":277,"c":23.0,"p":35.0,"g":5.8,"it":[{"a":"Leite de vaca desnatado UHT","q":"150 mL"},{"a":"Whey Protein Concentrado","q":"35 g"},{"a":"Morango","q":"140 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":348,"c":27.5,"p":53.4,"g":4.3,"it":[{"a":"Batata inglesa cozida","q":"125 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"150 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":349,"c":28.1,"p":52.2,"g":4.1,"it":[{"a":"Batata inglesa cozida","q":"180 g"},{"a":"Peito de frango grelhado","q":"150 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":276,"c":19.3,"p":33.9,"g":7.8,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":279,"c":24.3,"p":32.6,"g":6.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"85 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"110 g"}]},{"n":3,"kcal":276,"c":27.3,"p":34.1,"g":3.9,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"35 g"},{"a":"Granola","q":"15 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":277,"c":23.0,"p":35.0,"g":5.8,"it":[{"a":"Leite de vaca desnatado UHT","q":"150 mL"},{"a":"Whey Protein Concentrado","q":"35 g"},{"a":"Morango","q":"140 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar – Refeição livre","ops":[{"n":1,"kcal":1000,"livre":true,"alc":false},{"n":2,"kcal":1000,"livre":true,"alc":true}]}],"2-livre":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":254,"c":19.3,"p":29.1,"g":7.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"65 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":252,"c":23.3,"p":27.8,"g":6.0,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"100 g"}]},{"n":3,"kcal":255,"c":26.8,"p":30.1,"g":3.5,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"15 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":253,"c":21.8,"p":30.9,"g":5.5,"it":[{"a":"Leite de vaca desnatado UHT","q":"150 mL"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Morango","q":"130 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":294,"c":18.3,"p":49.2,"g":4.0,"it":[{"a":"Batata inglesa cozida","q":"50 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"140 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":295,"c":18.9,"p":48.0,"g":3.8,"it":[{"a":"Batata inglesa cozida","q":"105 g"},{"a":"Peito de frango grelhado","q":"140 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":254,"c":19.3,"p":29.1,"g":7.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"65 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":252,"c":23.3,"p":27.8,"g":6.0,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"100 g"}]},{"n":3,"kcal":255,"c":26.8,"p":30.1,"g":3.5,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"15 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":253,"c":21.8,"p":30.9,"g":5.5,"it":[{"a":"Leite de vaca desnatado UHT","q":"150 mL"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Morango","q":"130 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar – Refeição livre","ops":[{"n":1,"kcal":1000,"livre":true,"alc":false},{"n":2,"kcal":1000,"livre":true,"alc":true}]}],"3-livre":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":239,"c":19.3,"p":25.9,"g":7.1,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"55 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":237,"c":23.3,"p":24.6,"g":5.8,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"100 g"}]},{"n":3,"kcal":238,"c":27.0,"p":26.2,"g":3.3,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Granola","q":"16 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":240,"c":22.5,"p":27.5,"g":5.2,"it":[{"a":"Leite de vaca desnatado UHT","q":"170 mL"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Morango","q":"130 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":240,"c":19.5,"p":36.5,"g":3.0,"it":[{"a":"Batata inglesa cozida","q":"60 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"100 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":240,"c":20.1,"p":35.3,"g":2.8,"it":[{"a":"Batata inglesa cozida","q":"115 g"},{"a":"Peito de frango grelhado","q":"100 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":239,"c":19.3,"p":25.9,"g":7.1,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"55 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"100 g"}]},{"n":2,"kcal":237,"c":23.3,"p":24.6,"g":5.8,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Requeijão light","q":"20 g"},{"a":"Mamão","q":"100 g"}]},{"n":3,"kcal":238,"c":27.0,"p":26.2,"g":3.3,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Granola","q":"16 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":240,"c":22.5,"p":27.5,"g":5.2,"it":[{"a":"Leite de vaca desnatado UHT","q":"170 mL"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Morango","q":"130 g"},{"a":"Pasta de amendoim","q":"5g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar – Refeição livre","ops":[{"n":1,"kcal":1000,"livre":true,"alc":false},{"n":2,"kcal":1000,"livre":true,"alc":true}]}],"2-rotina":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":338,"c":38.2,"p":31.1,"g":8.2,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":337,"c":34.5,"p":30.5,"g":9.7,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":338,"c":42.8,"p":32.2,"g":4.8,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"34 g"},{"a":"Morango","q":"130 g"}]},{"n":4,"kcal":339,"c":32.2,"p":32.1,"g":10.6,"it":[{"a":"Leite de vaca desnatado UHT","q":"220 mL"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Morango","q":"200 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":356,"c":53.0,"p":35.9,"g":3.0,"it":[{"a":"Batata inglesa cozida","q":"245 g"},{"a":"Feijão carioca cozido","q":"110 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":353,"c":52.5,"p":31.1,"g":2.9,"it":[{"a":"Arroz branco cozido","q":"155 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":338,"c":38.2,"p":31.1,"g":8.2,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":337,"c":34.5,"p":30.5,"g":9.7,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":338,"c":42.8,"p":32.2,"g":4.8,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"34 g"},{"a":"Morango","q":"130 g"}]},{"n":4,"kcal":339,"c":32.2,"p":32.1,"g":10.6,"it":[{"a":"Leite de vaca desnatado UHT","q":"220 mL"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Morango","q":"200 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar","ops":[{"n":1,"kcal":356,"c":53.0,"p":35.9,"g":3.0,"it":[{"a":"Batata inglesa cozida","q":"245 g"},{"a":"Feijão carioca cozido","q":"110 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":353,"c":52.5,"p":31.1,"g":2.9,"it":[{"a":"Arroz branco cozido","q":"155 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":3,"kcal":358,"c":26.2,"p":30.6,"g":14.8,"it":[{"a":"Pão de hambúrguer","q":"1 Unidade pequena (40 g)"},{"a":"Carne bovina moída sem gordura, crua","q":"105 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"sobremesa","hora":"20:30","nome":"Sobremesa do jantar","ops":[{"n":1,"kcal":107,"c":17.4,"p":2.2,"g":3.1,"it":[{"a":"Panetone","q":"30 g"}]},{"n":2,"kcal":107,"c":25.9,"p":2.3,"g":0.7,"it":[{"a":"Morango","q":"150 g"},{"a":"Mamão","q":"160 g"}]}]}],"3-rotina":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":323,"c":38.2,"p":27.9,"g":8.0,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"50 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":322,"c":34.5,"p":27.3,"g":9.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":323,"c":43.2,"p":28.3,"g":4.7,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Granola","q":"38 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":323,"c":32.2,"p":28.6,"g":10.3,"it":[{"a":"Leite de vaca desnatado UHT","q":"240 mL"},{"a":"Whey Protein Concentrado","q":"20 g"},{"a":"Morango","q":"190 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":323,"c":45.1,"p":31.9,"g":3.0,"it":[{"a":"Arroz branco cozido","q":"110 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":320,"c":45.0,"p":30.5,"g":2.8,"it":[{"a":"Arroz branco cozido","q":"130 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":323,"c":38.2,"p":27.9,"g":8.0,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"50 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":322,"c":34.5,"p":27.3,"g":9.4,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"60 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":323,"c":43.2,"p":28.3,"g":4.7,"it":[{"a":"Iogurte natural desnatado","q":"100 g"},{"a":"Whey Protein Concentrado","q":"25 g"},{"a":"Granola","q":"38 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":323,"c":32.2,"p":28.6,"g":10.3,"it":[{"a":"Leite de vaca desnatado UHT","q":"240 mL"},{"a":"Whey Protein Concentrado","q":"20 g"},{"a":"Morango","q":"190 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar","ops":[{"n":1,"kcal":323,"c":45.1,"p":31.9,"g":3.0,"it":[{"a":"Arroz branco cozido","q":"110 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":320,"c":45.0,"p":30.5,"g":2.8,"it":[{"a":"Arroz branco cozido","q":"130 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":3,"kcal":322,"c":26.2,"p":25.8,"g":12.9,"it":[{"a":"Pão de hambúrguer","q":"1 Unidade pequena (40 g)"},{"a":"Carne bovina moída sem gordura, crua","q":"80 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"sobremesa","hora":"20:30","nome":"Sobremesa do jantar","ops":[{"n":1,"kcal":107,"c":17.4,"p":2.2,"g":3.1,"it":[{"a":"Panetone","q":"30 g"}]},{"n":2,"kcal":107,"c":25.9,"p":2.3,"g":0.7,"it":[{"a":"Morango","q":"150 g"},{"a":"Mamão","q":"160 g"}]}]}],"1-rotina":[{"id":"cafe","hora":"08:00","nome":"Café da manhã","ops":[{"n":1,"kcal":353,"c":38.2,"p":34.3,"g":8.4,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":352,"c":34.5,"p":33.7,"g":9.9,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":353,"c":44.6,"p":33.6,"g":5.0,"it":[{"a":"Iogurte natural desnatado","q":"140 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"36 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":352,"c":31.5,"p":35.5,"g":10.9,"it":[{"a":"Leite de vaca desnatado UHT","q":"200 mL"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Morango","q":"200 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"almoco","hora":"12:00","nome":"Almoço","ops":[{"n":1,"kcal":375,"c":57.1,"p":32.9,"g":3.1,"it":[{"a":"Arroz branco cozido","q":"150 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":373,"c":57.0,"p":31.4,"g":3.0,"it":[{"a":"Arroz branco cozido","q":"170 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"lanche","hora":"16:00","nome":"Lanche da tarde","ops":[{"n":1,"kcal":353,"c":38.2,"p":34.3,"g":8.4,"it":[{"a":"Pão de forma integral","q":"2 Fatias (50 g)"},{"a":"Peito de frango grelhado","q":"70 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Morango","q":"200 g"}]},{"n":2,"kcal":352,"c":34.5,"p":33.7,"g":9.9,"it":[{"a":"Pão de forma integral","q":"1 Fatia (25 g)"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Requeijão light","q":"40 g"},{"a":"Mamão","q":"200 g"}]},{"n":3,"kcal":353,"c":44.6,"p":33.6,"g":5.0,"it":[{"a":"Iogurte natural desnatado","q":"140 g"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Granola","q":"36 g"},{"a":"Morango","q":"100 g"}]},{"n":4,"kcal":352,"c":31.5,"p":35.5,"g":10.9,"it":[{"a":"Leite de vaca desnatado UHT","q":"200 mL"},{"a":"Whey Protein Concentrado","q":"30 g"},{"a":"Morango","q":"200 g"},{"a":"Pasta de amendoim","q":"15 g"}]}]},{"id":"jantar","hora":"20:00","nome":"Jantar","ops":[{"n":1,"kcal":375,"c":57.1,"p":32.9,"g":3.1,"it":[{"a":"Arroz branco cozido","q":"150 g"},{"a":"Feijão carioca cozido","q":"40 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":2,"kcal":373,"c":57.0,"p":31.4,"g":3.0,"it":[{"a":"Arroz branco cozido","q":"170 g"},{"a":"Peito de frango grelhado","q":"80 g"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]},{"n":3,"kcal":372,"c":26.2,"p":32.6,"g":15.6,"it":[{"a":"Pão de hambúrguer","q":"1 Unidade pequena (40 g)"},{"a":"Carne bovina moída sem gordura, crua","q":"115 g"},{"a":"Queijo muçarela","q":"1 Fatia (20 g)"},{"a":"Vegetais à vontade (mínimo 150 g)","q":"1 porção (150 g)"}]}]},{"id":"sobremesa","hora":"20:30","nome":"Sobremesa do jantar","ops":[{"n":1,"kcal":142,"c":23.2,"p":3.0,"g":4.2,"it":[{"a":"Panetone","q":"40 g"}]},{"n":2,"kcal":142,"c":34.2,"p":3.1,"g":0.9,"it":[{"a":"Morango","q":"200 g"},{"a":"Mamão","q":"210 g"}]}]}]};
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const KEY='dieta-controle-v1';
+const AGUA_META=3500, LIVRES_MAX=2;
+
+/* ---------- Plano de cada semana/tipo ---------- */
+function planoDe(sem,tipo){
+  const k=sem+'-'+tipo;
+  if(PLANS[k]) return {meals:PLANS[k],semDados:false};
+  return {meals:[],semDados:false};
+}
+
+/* ---------- Estado ---------- */
+function hojeISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function proxSegunda(){const d=new Date();const add=(8-d.getDay())%7;d.setDate(d.getDate()+(d.getDay()===1?0:add||7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.days) S={start:proxSegunda(),days:{}};
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function dia(w,d){const k=w+'-'+d;return S.days[k]||(S.days[k]={plan:'rotina',meals:{},agua:0,legumes:false,extras:[],obs:''})}
+function dataDe(w,d){const[y,m,dd]=S.start.split('-').map(Number);const x=new Date(y,m-1,dd+w*7+d);return x}
+function fmt(x){return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+let curW=0,curD=0,view='dia';
+(function initPos(){
+  const[y,m,d]=S.start.split('-').map(Number);
+  const diff=Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(y,m-1,d))/864e5);
+  if(diff>=0&&diff<21){curW=Math.floor(diff/7);curD=diff%7}
+})();
+
+/* ---------- Cálculos ---------- */
+function resumoDia(w,d){
+  const st=dia(w,d), pl=planoDe(w+1,st.plan);
+  let ok=0,bad=0,skip=0,pend=0,kcal=0;
+  pl.meals.forEach(m=>{
+    const r=st.meals[m.id];
+    if(!r||!r.s){pend++;return}
+    if(r.s==='ok'){ok++;const o=m.ops.find(o=>o.n===r.opt)||m.ops[0];if(o)kcal+=o.kcal;else if(r.kcal)kcal+=+r.kcal}
+    else if(r.s==='bad'){bad++;kcal+=(+r.kcal||0)}
+    else skip++;
+  });
+  const extras=st.extras.length;
+  st.extras.forEach(e=>kcal+=(+e.kcal||0));
+  return {ok,bad:bad+extras,skip,pend,total:pl.meals.length,kcal,extras,tocou:ok+bad+skip+extras>0};
+}
+function dotClass(w,d){
+  const r=resumoDia(w,d);
+  if(!r.tocou) return '';
+  if(r.bad) return r.ok?'mix':'bad';
+  return r.pend?'mix':'ok';
+}
+function livresNaSemana(w){let n=0;for(let d=0;d<7;d++){if((S.days[w+'-'+d]||{}).plan==='livre')n++}return n}
+
+/* ---------- Render ---------- */
+function render(){
+  document.getElementById('weeks').innerHTML=[0,1,2].map(w=>`<button class="tab ${view==='dia'&&curW===w?'on':''}" onclick="go(${w},curD)">Semana ${w+1}</button>`).join('')+
+    `<button class="tab ${view==='res'?'on':''}" onclick="view='res';render()">📊 Resumo</button><button class="tab ${view==='cfg'?'on':''}" onclick="view='cfg';render()">⚙️ Ajustes</button>`;
+  const dv=document.getElementById('days');
+  dv.style.display=view==='dia'?'flex':'none';
+  if(view==='dia') dv.innerHTML=[0,1,2,3,4,5,6].map(d=>{const x=dataDe(curW,d);return `<button class="tab ${curD===d?'on':''}" onclick="go(curW,${d})"><span class="dot ${dotClass(curW,d)}"></span>${DIAS[x.getDay()]}<small>${fmt(x)}</small></button>`}).join('');
+  const app=document.getElementById('app');
+  app.innerHTML=view==='dia'?viewDia():view==='res'?viewRes():viewCfg();
+}
+function go(w,d){curW=w;curD=d;view='dia';render();window.scrollTo(0,0)}
+
+function viewDia(){
+  const w=curW,d=curD,st=dia(w,d),pl=planoDe(w+1,st.plan),r=resumoDia(w,d),x=dataDe(w,d);
+  const nL=livresNaSemana(w);
+  let h=`<div class="card"><div class="row sp"><div><h2>Semana ${w+1} · ${DIAS[x.getDay()]} ${fmt(x)}</h2><div class="mut">Dia ${w*7+d+1} de 21</div></div></div>
+  <label>Tipo de plano do dia</label>
+  <div class="seg" style="margin-top:0"><button class="${st.plan==='rotina'?'on ok':''}" onclick="setPlan('rotina')">Rotina</button><button class="${st.plan==='livre'?'on ok':''}" onclick="setPlan('livre')">🍽️ Refeição livre</button></div>
+  <div class="mut">Refeições livres nesta semana: <b>${nL}/${LIVRES_MAX}</b> (máximo ${LIVRES_MAX}x por semana)</div>
+  <div class="stats"><div class="stat ok"><b>${r.ok}</b>seguiu</div><div class="stat bad"><b>${r.bad}</b>furou</div><div class="stat"><b>${r.kcal}</b>kcal registradas</div></div></div>`;
+  if(nL>LIVRES_MAX) h+=`<div class="banner bad">⚠️ Você marcou ${nL} dias de refeição livre nesta semana. O plano permite no máximo ${LIVRES_MAX}.</div>`;
+  pl.meals.forEach(m=>h+=cardMeal(m,st,w,d,st.plan));
+  // extras
+  h+=`<div class="card"><h2>🍫 Furos fora das refeições</h2><div class="mut">Beliscou algo fora do plano? Registre aqui.</div>
+  ${st.extras.map((e,i)=>`<div class="ext"><span>${esc(e.txt)}${e.kcal?` <small class="mut">· ${esc(e.kcal)} kcal</small>`:''}</span><button class="x" onclick="delExtra(${i})" title="Remover">✕</button></div>`).join('')}
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="exT" placeholder="O que comeu?" style="flex:2"><input type="number" id="exK" placeholder="kcal" style="flex:1;min-width:70px"><button class="btn sm" onclick="addExtra()">Add</button></div></div>`;
+  // agua e legumes
+  const pa=Math.min(100,Math.round(st.agua/AGUA_META*100));
+  h+=`<div class="card"><h2>💧 Água e legumes</h2><div class="mut">Meta: ${AGUA_META/1000} L de água e 300–400 g de legumes por dia</div>
+  <div class="row sp" style="margin-top:8px"><b>${(st.agua/1000).toFixed(2).replace('.',',')} L</b><span class="mut">${pa}%</span></div><div class="bar w"><i style="width:${pa}%"></i></div>
+  <div class="seg"><button onclick="agua(250)">+250 ml</button><button onclick="agua(500)">+500 ml</button><button onclick="agua(-250)">−250 ml</button></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-top:10px"><input type="checkbox" ${st.legumes?'checked':''} onchange="setLeg(this.checked)" style="width:20px;height:20px"> Comi ao menos 300 g de legumes hoje</label></div>`;
+  h+=`<div class="card"><h2>📝 Observações do dia</h2><textarea onchange="setObs(this.value)" placeholder="Como foi o dia? Fome, treino, sono...">${esc(st.obs)}</textarea></div>`;
+  return h;
+}
+
+function cardMeal(m,st,w,d,tipo){
+  const r=st.meals[m.id]||{};
+  const livre=m.ops.length&&m.ops[0].livre;
+  const cls=r.s?r.s:'';
+  const lblOk=livre?'✅ Dentro do limite':'✅ Segui o plano';
+  const lblBad=livre?'⚠️ Passei do limite':'⚠️ Furei';
+  let h=`<div class="card meal ${cls}"><div class="row sp"><h2>${m.hora} · ${esc(m.nome)}</h2></div>
+  <div class="seg"><button class="${r.s==='ok'?'on ok':''}" onclick="setS('${m.id}','ok')">${lblOk}</button><button class="${r.s==='bad'?'on bad':''}" onclick="setS('${m.id}','bad')">${lblBad}</button>${livre?'':`<button class="${r.s==='skip'?'on skip':''}" onclick="setS('${m.id}','skip')">⏭ Pulei</button>`}</div>`;
+  if(livre){
+    h+=`<div class="mut">Teto de <b>1000 kcal</b> (substitui jantar + sobremesa). Coma o que tiver vontade, com moderação.</div>`;
+    h+=dicasLivre();
+  } else if(m.ops.length){
+    const sel=r.opt||0;
+    h+=`<label>${m.ops.length>1?'Qual opção do plano?':'Plano'}</label><div class="row">${m.ops.map(o=>`<button class="chip ${sel===o.n?'on':''}" onclick="setOpt('${m.id}',${o.n})">Opção ${o.n} · ${o.kcal} kcal</button>`).join('')}</div>`;
+    const o=m.ops.find(o=>o.n===sel);
+    if(o) h+=`<ul class="items">${o.it.map(i=>`<li><span>${esc(i.a)}</span><span>${esc(i.q)}</span></li>`).join('')}</ul><div class="macros">Carb ${o.c} g · Prot ${o.p} g · Gord ${o.g} g · ${o.kcal} kcal</div>`;
+  }
+  if(r.s==='bad'||(livre&&r.s==='ok')||(!m.ops.length&&r.s==='ok')){
+    h+=`<label>${r.s==='bad'&&!livre?'O que você comeu de fato?':'O que comeu?'}</label><textarea onchange="setF('${m.id}','note',this.value)" placeholder="Descreva o que comeu...">${esc(r.note||'')}</textarea>
+    <label>Calorias estimadas (opcional)</label><input type="number" value="${esc(r.kcal||'')}" onchange="setF('${m.id}','kcal',this.value)" placeholder="kcal">`;
+  } else if(r.s==='skip'){
+    h+=`<label>Motivo (opcional)</label><input type="text" value="${esc(r.note||'')}" onchange="setF('${m.id}','note',this.value)" placeholder="Por que pulou?">`;
+  }
+  return h+'</div>';
+}
+
+function dicasLivre(){return `<details><summary>Dicas e exemplos de ~1000 kcal</summary><ul>
+<li>Nos dias de refeição livre, ela <b>substitui o jantar e a sobremesa/ceia</b>. Café, almoço e lanche seguem o plano.</li>
+<li>Natal (24/12) e Réveillon (31/12): use a refeição livre na ceia.</li>
+<li>Prefira bebidas zero, hidrate-se e mantenha-se em movimento. Não precisa compensar antes ou depois.</li>
+<li><b>Pizza:</b> 4 fatias médias salgadas ou 3 doces</li><li><b>Hambúrguer:</b> 1 completo + 1 porção média de batata frita</li>
+<li><b>Japonês:</b> 25–30 peças variadas</li><li><b>Massa:</b> 1 prato com molho e proteína</li><li><b>Churrasco:</b> 200–250 g de carnes + acompanhamentos</li>
+<li><b>Ceia:</b> ~150 g de pernil/chester/peru + 3 col. de farofa + 4 de arroz à grega + 3 de salpicão</li>
+<li><b>Panetone:</b> 1 fatia grande (~120 g) · <b>Rabanada:</b> 3 médias</li>
+<li><b>Chocolate:</b> 40–50 g · <b>Sorvete:</b> 2–3 bolas · <b>Açaí:</b> 1 tigela média</li>
+<li><b>Com álcool:</b> bebidas entram no limite — ex.: 2 taças de vinho/espumante ou 2 cervejas (350 ml) + porções menores</li></ul></details>`}
+
+function viewRes(){
+  let tot={ok:0,bad:0,skip:0,dias:0,kcal:0,agua:0,leg:0}, furos=[];
+  let rows='';
+  for(let w=0;w<3;w++){
+    let o=0,b=0,s=0,dd=0,l=livresNaSemana(w);
+    for(let d=0;d<7;d++){
+      const r=resumoDia(w,d),st=dia(w,d);
+      if(r.tocou){dd++;tot.agua+=st.agua;tot.leg+=st.legumes?1:0}
+      o+=r.ok;b+=r.bad;s+=r.skip;tot.kcal+=r.kcal;
+      const pl=planoDe(w+1,st.plan);
+      pl.meals.forEach(m=>{const x=st.meals[m.id];if(x&&x.s==='bad')furos.push({dt:dataDe(w,d),w,d,t:m.nome,txt:x.note||'(sem descrição)',k:x.kcal})});
+      st.extras.forEach(e=>furos.push({dt:dataDe(w,d),w,d,t:'Fora das refeições',txt:e.txt,k:e.kcal}));
+    }
+    tot.ok+=o;tot.bad+=b;tot.skip+=s;tot.dias+=dd;
+    const reg=o+b+s;
+    rows+=`<tr><td>Semana ${w+1}</td><td>${o}</td><td>${b}</td><td>${s}</td><td>${l}/${LIVRES_MAX}</td><td>${reg?Math.round(o/reg*100)+'%':'–'}</td></tr>`;
+  }
+  const reg=tot.ok+tot.bad+tot.skip, pc=reg?Math.round(tot.ok/reg*100):0;
+  let h=`<div class="card"><h2>📊 Resumo geral</h2><div class="mut">${tot.dias} dia(s) com registro de 21</div>
+  <div class="row sp" style="margin-top:8px"><b style="font-size:26px">${pc}%</b><span class="mut">de adesão ao plano</span></div><div class="bar"><i style="width:${pc}%"></i></div>
+  <div class="stats"><div class="stat ok"><b>${tot.ok}</b>refeições no plano</div><div class="stat bad"><b>${tot.bad}</b>furos</div><div class="stat"><b>${tot.skip}</b>puladas</div></div>
+  <div class="mut" style="margin-top:8px">Legumes batidos em ${tot.leg} dia(s) · Água média: ${tot.dias?(tot.agua/tot.dias/1000).toFixed(1).replace('.',','):'0'} L/dia</div></div>
+  <div class="card"><h2>Por semana</h2><table><tr><th></th><th>✅</th><th>⚠️</th><th>⏭</th><th>Livres</th><th>Adesão</th></tr>${rows}</table></div>`;
+  furos.sort((a,b)=>a.dt-b.dt);
+  h+=`<div class="card"><h2>⚠️ Onde furou</h2>${furos.length?furos.map(f=>`<div class="ext" style="align-items:flex-start;cursor:pointer" onclick="go(${f.w},${f.d})"><span><b>${fmt(f.dt)}</b> · ${esc(f.t)}<br><small class="mut">${esc(f.txt)}${f.k?' · '+esc(f.k)+' kcal':''}</small></span></div>`).join(''):'<div class="mut">Nenhum furo registrado até agora. 👏</div>'}</div>`;
+  return h;
+}
+
+function viewCfg(){
+  return `<div class="card"><h2>⚙️ Ajustes</h2>
+  <label>Data de início da Semana 1 (dia 1 do plano)</label><input type="date" value="${S.start}" onchange="setStart(this.value)">
+  <div class="mut" style="margin-top:6px">Os dias das semanas 2 e 3 seguem em sequência. Seus registros não são apagados ao mudar a data.</div></div>
+  <div class="card"><h2>💾 Backup</h2><div class="mut">Os dados ficam só neste navegador. Exporte de vez em quando.</div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="exp()">Exportar</button><button class="btn sm ghost" onclick="document.getElementById('imp').click()">Importar</button><button class="btn sm ghost" onclick="window.print()">Imprimir</button></div>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="imp(this.files[0])"></div>
+  <div class="card"><h2>🧾 Orientações do desafio</h2><ul style="padding-left:18px;margin:6px 0;font-size:14px">
+  <li>Assista às aulas do desafio antes de começar.</li><li>Legumes: mínimo 300–400 g por dia (150 g em cada refeição principal).</li>
+  <li>Consuma as frutas indicadas, nas quantidades do plano.</li><li>Água: pelo menos 3,5 L por dia.</li>
+  <li>Refeição livre: no máximo 2x por semana, substituindo jantar + sobremesa (até 1000 kcal).</li>
+  <li>Sobremesa doce: comer logo após o jantar (ou trocar pelas frutas).</li></ul></div>
+  <div class="card"><button class="btn" style="background:var(--bad)" onclick="if(confirm('Apagar TODOS os registros? Isso não pode ser desfeito.')){S={start:S.start,days:{}};save();render()}">Apagar todos os registros</button></div>`;
+}
+
+/* ---------- Ações ---------- */
+function setPlan(p){dia(curW,curD).plan=p;save();render()}
+function setS(id,s){const st=dia(curW,curD);const r=st.meals[id]||(st.meals[id]={});r.s=r.s===s?null:s;
+  if(r.s==='ok'&&!r.opt){const m=planoDe(curW+1,st.plan).meals.find(m=>m.id===id);if(m&&m.ops.length===1&&!m.ops[0].livre)r.opt=1}
+  save();render()}
+function setOpt(id,n){const r=dia(curW,curD).meals[id]||(dia(curW,curD).meals[id]={});r.opt=n;save();render()}
+function setF(id,f,v){const st=dia(curW,curD);(st.meals[id]||(st.meals[id]={}))[f]=v;save();renderKeepScroll()}
+function renderKeepScroll(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function addExtra(){const t=document.getElementById('exT').value.trim();if(!t)return;dia(curW,curD).extras.push({txt:t,kcal:document.getElementById('exK').value});save();render()}
+function delExtra(i){dia(curW,curD).extras.splice(i,1);save();render()}
+function agua(n){const st=dia(curW,curD);st.agua=Math.max(0,st.agua+n);save();renderKeepScroll()}
+function setLeg(v){dia(curW,curD).legumes=v;save()}
+function setObs(v){dia(curW,curD).obs=v;save()}
+function setStart(v){if(v){S.start=v;save();render()}}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='dieta-backup-'+hojeISO()+'.json';a.click()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.days||!j.start)throw 0;S=j;save();render();alert('Backup importado!')}catch(e){alert('Arquivo inválido.')}};r.readAsText(f)}
+render();
+</script>
+</body>
+</html>
