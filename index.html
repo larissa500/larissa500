@@ -34,7 +34,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 80px}
 .meal.ok{border-left:5px solid var(--ok)}.meal.bad{border-left:5px solid var(--bad)}.meal.skip{border-left:5px solid var(--skip)}
 .items{list-style:none;margin:8px 0 0;padding:0}
 .items li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
-.items li span:last-child{color:var(--mut);white-space:nowrap}
+.items li label.it{margin:0;font-size:15px;color:var(--ink);display:flex;gap:10px;align-items:center;cursor:pointer;flex:1}.items li input{width:22px;height:22px;accent-color:var(--ok);flex:none}.items li span:last-child{color:var(--mut);white-space:nowrap}
 .macros{font-size:12.5px;color:var(--mut);margin-top:6px}
 textarea,input[type=text],input[type=number],input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;background:#fff;color:var(--ink)}
 textarea{min-height:60px;resize:vertical}
@@ -158,7 +158,7 @@ function viewDia(){
   <label>Tipo de plano do dia</label>
   <div class="seg" style="margin-top:0"><button class="${st.plan==='rotina'?'on ok':''}" onclick="setPlan('rotina')">Rotina</button><button class="${st.plan==='livre'?'on ok':''}" onclick="setPlan('livre')">🍽️ Refeição livre</button></div>
   <div class="mut">Refeições livres nesta semana: <b>${nL}/${LIVRES_MAX}</b> (máximo ${LIVRES_MAX}x por semana)</div>
-  <div class="stats"><div class="stat ok"><b>${r.ok}</b>seguiu</div><div class="stat bad"><b>${r.bad}</b>furou</div><div class="stat"><b>${r.kcal}</b>kcal registradas</div></div></div>`;
+  <div class="stats"><div class="stat ok"><b>${r.ok}</b>seguiu</div><div class="stat bad"><b>${r.bad}</b>furou</div><div class="stat"><b>${r.kcal}</b>kcal registradas</div></div>${painelPlano(w,d)}</div>`;
   if(nL>LIVRES_MAX) h+=`<div class="banner bad">⚠️ Você marcou ${nL} dias de refeição livre nesta semana. O plano permite no máximo ${LIVRES_MAX}.</div>`;
   pl.meals.forEach(m=>h+=cardMeal(m,st,w,d,st.plan));
   // extras
@@ -175,6 +175,20 @@ function viewDia(){
   return h;
 }
 
+function painelPlano(w,d){
+  const st=dia(w,d),pl=planoDe(w+1,st.plan);
+  const meta={k:0,c:0,p:0,g:0},got={k:0,c:0,p:0,g:0};let aprox=false;
+  pl.meals.forEach(m=>{const r=st.meals[m.id]||{};const o=m.ops.find(o=>o.n===r.opt)||m.ops[0];if(!o)return;
+    if(!r.opt&&m.ops.length>1)aprox=true;
+    meta.k+=o.kcal;if(!o.livre){meta.c+=o.c;meta.p+=o.p;meta.g+=o.g}
+    if(r.s==='ok'){got.k+=o.kcal;if(!o.livre){got.c+=o.c;got.p+=o.p;got.g+=o.g}}});
+  const row=(n,a,b,u)=>`<tr><td>${n}</td><td>${Math.round(a*10)/10}${u}</td><td>${Math.round(b*10)/10}${u}</td></tr>`;
+  return `<details open style="margin-top:12px"><summary>📋 Plano do dia (meta × cumprido)</summary><table style="margin-top:6px"><tr><th></th><th>Meta</th><th>Cumprido</th></tr>${row('Calorias',meta.k,got.k,' kcal')}${row('Carboidratos',meta.c,got.c,' g')}${row('Proteínas',meta.p,got.p,' g')}${row('Gorduras',meta.g,got.g,' g')}</table><div class="mut" style="margin-top:4px">Soma das refeições seguidas à risca.${aprox?' Meta usa a Opção 1 onde você ainda não escolheu.':''}</div></details>`}
+function tick(id,i,v){const st=dia(curW,curD);const r=st.meals[id]||(st.meals[id]={});const m=planoDe(curW+1,st.plan).meals.find(m=>m.id===id);const o=m.ops.find(o=>o.n===r.opt);
+  r.chk=r.chk||{};if(v)r.chk[i]=true;else delete r.chk[i];
+  const n=Object.keys(r.chk).length;
+  if(n===o.it.length)r.s='ok';else if(n>0)r.s='bad';else r.s=null;
+  save();renderKeepScroll()}
 function cardMeal(m,st,w,d,tipo){
   const r=st.meals[m.id]||{};
   const livre=m.ops.length&&m.ops[0].livre;
@@ -190,10 +204,11 @@ function cardMeal(m,st,w,d,tipo){
     const sel=r.opt||0;
     h+=`<label>${m.ops.length>1?'Qual opção do plano?':'Plano'}</label><div class="row">${m.ops.map(o=>`<button class="chip ${sel===o.n?'on':''}" onclick="setOpt('${m.id}',${o.n})">Opção ${o.n} · ${o.kcal} kcal</button>`).join('')}</div>`;
     const o=m.ops.find(o=>o.n===sel);
-    if(o) h+=`<ul class="items">${o.it.map(i=>`<li><span>${esc(i.a)}</span><span>${esc(i.q)}</span></li>`).join('')}</ul><div class="macros">Carb ${o.c} g · Prot ${o.p} g · Gord ${o.g} g · ${o.kcal} kcal</div>`;
+    if(o){const ck=r.chk||{};const n=o.it.filter((_,i)=>ck[i]).length;
+      h+=`<div class="mut" style="margin-top:8px">Marque o que você comeu (${n}/${o.it.length}):</div><ul class="items">${o.it.map((i,ix)=>`<li><label class="it"><input type="checkbox" ${ck[ix]?'checked':''} onchange="tick('${m.id}',${ix},this.checked)"><span class="nm">${esc(i.a)}</span></label><span>${esc(i.q)}</span></li>`).join('')}</ul><div class="macros">Meta da refeição: ${o.kcal} kcal · Carb ${o.c} g · Prot ${o.p} g · Gord ${o.g} g</div>`}
   }
   if(r.s==='bad'||(livre&&r.s==='ok')||(!m.ops.length&&r.s==='ok')){
-    h+=`<label>${r.s==='bad'&&!livre?'O que você comeu de fato?':'O que comeu?'}</label><textarea onchange="setF('${m.id}','note',this.value)" placeholder="Descreva o que comeu...">${esc(r.note||'')}</textarea>
+    h+=`<label>${r.s==='bad'&&!livre?'O que fugiu do plano? (troca, falta ou excesso)':'O que comeu?'}</label><textarea onchange="setF('${m.id}','note',this.value)" placeholder="Descreva o que comeu...">${esc(r.note||'')}</textarea>
     <label>Calorias estimadas (opcional)</label><input type="number" value="${esc(r.kcal||'')}" onchange="setF('${m.id}','kcal',this.value)" placeholder="kcal">`;
   } else if(r.s==='skip'){
     h+=`<label>Motivo (opcional)</label><input type="text" value="${esc(r.note||'')}" onchange="setF('${m.id}','note',this.value)" placeholder="Por que pulou?">`;
@@ -257,10 +272,10 @@ function viewCfg(){
 
 /* ---------- Ações ---------- */
 function setPlan(p){dia(curW,curD).plan=p;save();render()}
-function setS(id,s){const st=dia(curW,curD);const r=st.meals[id]||(st.meals[id]={});r.s=r.s===s?null:s;
+function setS(id,s){const st=dia(curW,curD);const r=st.meals[id]||(st.meals[id]={});r.s=r.s===s?null:s;if(r.s==='ok'&&r.opt){const m0=planoDe(curW+1,st.plan).meals.find(m=>m.id===id),o0=m0&&m0.ops.find(o=>o.n===r.opt);if(o0&&o0.it){r.chk={};o0.it.forEach((_,i)=>r.chk[i]=true)}}
   if(r.s==='ok'&&!r.opt){const m=planoDe(curW+1,st.plan).meals.find(m=>m.id===id);if(m&&m.ops.length===1&&!m.ops[0].livre)r.opt=1}
   save();render()}
-function setOpt(id,n){const r=dia(curW,curD).meals[id]||(dia(curW,curD).meals[id]={});r.opt=n;save();render()}
+function setOpt(id,n){const r=dia(curW,curD).meals[id]||(dia(curW,curD).meals[id]={});if(r.opt!==n){r.opt=n;r.chk={};if(r.s==='ok')r.s=null}save();render()}
 function setF(id,f,v){const st=dia(curW,curD);(st.meals[id]||(st.meals[id]={}))[f]=v;save();renderKeepScroll()}
 function renderKeepScroll(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function addExtra(){const t=document.getElementById('exT').value.trim();if(!t)return;dia(curW,curD).extras.push({txt:t,kcal:document.getElementById('exK').value});save();render()}
