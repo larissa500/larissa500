@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Controle da Dieta – Semanas 1 a 3</title>
+<meta name="claude:search" content="Diário de dieta interativo de 3 semanas. Marque cada refeição do dia como seguida, furada ou pulada, escolha a opção do cardápio, registre refeições livres, água, legumes e extras, e veja o resumo de adesão. Visual em cartões coloridos, pensado para celular; parecido com um tracker de dieta ou checklist alimentar.">
 <style>
 :root{--bg:#f6f4f1;--card:#fff;--ink:#2a2622;--mut:#7a7168;--line:#e7e2dc;--ok:#2e8b57;--okbg:#e6f4ec;--bad:#c8472f;--badbg:#fbe9e5;--skip:#8a7f74;--skipbg:#efebe6;--acc:#b0527a;--accbg:#f8e8f0;--warn:#b7791f}
 *{box-sizing:border-box}
@@ -61,7 +62,7 @@ th:first-child,td:first-child{text-align:left}
 .ext span{flex:1}
 .pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
 .pill.bad{background:var(--badbg);color:var(--bad)}.pill.ok{background:var(--okbg);color:var(--ok)}
-@media print{.tabs,header p,.noprint{display:none}}
+
 </style>
 </head>
 <body>
@@ -91,8 +92,18 @@ function hojeISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 function proxSegunda(){const d=new Date();const add=(8-d.getDay())%7;d.setDate(d.getDate()+(d.getDay()===1?0:add||7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let ST=null;
 if(!S||!S.days) S={start:proxSegunda(),days:{}};
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSoon()}
+let tmr=null,remote=null;
+function syncSoon(){if(!remote)return;clearTimeout(tmr);tmr=setTimeout(()=>{remote.set({json:JSON.stringify(S),ts:S.ts}).catch(()=>{})},1200)}
+(async()=>{try{
+  const u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;
+  const id=await u.id();const ref=db.doc('data/users/'+id+'/diet/state');
+  const snap=await ref.get();
+  if(snap.exists){const r=snap.data();if(r.json&&(r.ts||0)>(S.ts||0)){const j=JSON.parse(r.json);if(j&&j.days){S=j;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}}
+  remote=ref;if(S.ts)syncSoon();
+}catch(e){}})();
 function dia(w,d){const k=w+'-'+d;return S.days[k]||(S.days[k]={plan:'rotina',meals:{},agua:0,legumes:false,extras:[],obs:''})}
 function dataDe(w,d){const[y,m,dd]=S.start.split('-').map(Number);const x=new Date(y,m-1,dd+w*7+d);return x}
 function fmt(x){return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')}
@@ -233,15 +244,15 @@ function viewCfg(){
   return `<div class="card"><h2>⚙️ Ajustes</h2>
   <label>Data de início da Semana 1 (dia 1 do plano)</label><input type="date" value="${S.start}" onchange="setStart(this.value)">
   <div class="mut" style="margin-top:6px">Os dias das semanas 2 e 3 seguem em sequência. Seus registros não são apagados ao mudar a data.</div></div>
-  <div class="card"><h2>💾 Backup</h2><div class="mut">Os dados ficam só neste navegador. Exporte de vez em quando.</div>
-  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="exp()">Exportar</button><button class="btn sm ghost" onclick="document.getElementById('imp').click()">Importar</button><button class="btn sm ghost" onclick="window.print()">Imprimir</button></div>
+  <div class="card"><h2>💾 Backup</h2><div class="mut">Seus registros são salvos neste navegador e, quando você está logada, também na sua conta. Copie um backup de vez em quando.</div><div id="bk"></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="exp()">Copiar backup</button><button class="btn sm ghost" onclick="document.getElementById('imp').click()">Importar arquivo</button></div>
   <input type="file" id="imp" accept=".json" style="display:none" onchange="imp(this.files[0])"></div>
   <div class="card"><h2>🧾 Orientações do desafio</h2><ul style="padding-left:18px;margin:6px 0;font-size:14px">
   <li>Assista às aulas do desafio antes de começar.</li><li>Legumes: mínimo 300–400 g por dia (150 g em cada refeição principal).</li>
   <li>Consuma as frutas indicadas, nas quantidades do plano.</li><li>Água: pelo menos 3,5 L por dia.</li>
   <li>Refeição livre: no máximo 2x por semana, substituindo jantar + sobremesa (até 1000 kcal).</li>
   <li>Sobremesa doce: comer logo após o jantar (ou trocar pelas frutas).</li></ul></div>
-  <div class="card"><button class="btn" style="background:var(--bad)" onclick="if(confirm('Apagar TODOS os registros? Isso não pode ser desfeito.')){S={start:S.start,days:{}};save();render()}">Apagar todos os registros</button></div>`;
+  <div class="card"><button class="btn" style="background:var(--bad)" onclick="askReset()">Apagar todos os registros</button><div id="rs"></div></div>`;
 }
 
 /* ---------- Ações ---------- */
@@ -258,8 +269,11 @@ function agua(n){const st=dia(curW,curD);st.agua=Math.max(0,st.agua+n);save();re
 function setLeg(v){dia(curW,curD).legumes=v;save()}
 function setObs(v){dia(curW,curD).obs=v;save()}
 function setStart(v){if(v){S.start=v;save();render()}}
-function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='dieta-backup-'+hojeISO()+'.json';a.click()}
-function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.days||!j.start)throw 0;S=j;save();render();alert('Backup importado!')}catch(e){alert('Arquivo inválido.')}};r.readAsText(f)}
+function exp(){const j=JSON.stringify(S);const b=document.getElementById('bk');b.innerHTML='<textarea readonly id="bkt" style="margin-top:8px"></textarea><div class="mut" id="bkm"></div>';const ta=document.getElementById('bkt');ta.value=j;ta.select();
+  try{navigator.clipboard.writeText(j).then(()=>{document.getElementById('bkm').textContent='Copiado! Cole em um bloco de notas para guardar.'},()=>{document.getElementById('bkm').textContent='Selecione o texto acima e copie.'})}catch(e){document.getElementById('bkm').textContent='Selecione o texto acima e copie.'}}
+function askReset(){document.getElementById('rs').innerHTML='<div class="banner bad">Apagar TODOS os registros? Não dá para desfazer. <div class="row" style="margin-top:8px"><button class="btn sm" style="background:var(--bad)" onclick="doReset()">Sim, apagar</button><button class="btn sm ghost" onclick="render()">Cancelar</button></div></div>'}
+function doReset(){S={start:S.start,days:{}};save();render()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.days||!j.start)throw 0;S=j;save();render();document.getElementById('bk').innerHTML='<div class="banner warn">Backup importado!</div>'}catch(e){document.getElementById('bk').innerHTML='<div class="banner bad">Arquivo inválido.</div>'}};r.readAsText(f)}
 render();
 </script>
 </body>
